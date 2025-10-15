@@ -1,1 +1,149 @@
+name: Build and Push Docker Image
 
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/comfyui-custom:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+```
+
+### 2.5 Click "Commit changes"
+
+- Commit message: `Add GitHub Actions workflow`
+- Click **"Commit changes"**
+
+---
+
+## 🔑 STEP 3: Get Docker Hub Token
+
+### 3.1 Go to Docker Hub
+
+Open new tab: https://hub.docker.com
+
+### 3.2 Login or Sign Up
+
+If you don't have an account:
+- Click **"Sign Up"**
+- Create a free account
+- **Remember your username!** (you'll need it)
+
+### 3.3 Create Access Token
+
+1. Click your **profile icon** (top right)
+2. Click **"Account Settings"**
+3. Click **"Security"** (left sidebar)
+4. Click **"New Access Token"**
+5. Settings:
+   - **Description**: `GitHub Actions`
+   - **Access permissions**: **Read, Write, Delete**
+6. Click **"Generate"**
+7. **COPY THE TOKEN** (it looks like: `dckr_pat_...`)
+   - ⚠️ **IMPORTANT**: You can't see it again! Save it somewhere safe!
+
+---
+
+## 🔐 STEP 4: Add Secrets to GitHub
+
+### 4.1 Go back to your GitHub repo
+
+### 4.2 Click "Settings" (tab at the top)
+
+### 4.3 In left sidebar: "Secrets and variables" → "Actions"
+
+### 4.4 Click "New repository secret" (green button)
+
+### 4.5 Add First Secret:
+```
+Name: DOCKERHUB_USERNAME
+Secret: (your Docker Hub username - example: makarorliuk)
+```
+
+Click **"Add secret"**
+
+### 4.6 Add Second Secret:
+
+Click **"New repository secret"** again
+```
+Name: DOCKERHUB_TOKEN
+Secret: (paste the token you copied: dckr_pat_...)
+```
+
+Click **"Add secret"**
+
+---
+
+## 🚀 STEP 5: Trigger the Build!
+
+### 5.1 Go to "Actions" tab (top of repo)
+
+### 5.2 You should see "Build and Push Docker Image" workflow
+
+### 5.3 Click on it
+
+### 5.4 Click "Run workflow" (right side)
+
+- Branch: `main`
+- Click **"Run workflow"** (green button)
+
+---
+
+## ⏱️ STEP 6: Watch the Magic! ✨
+
+### The build will:
+```
+✅ Step 1: Check out your code (10 seconds)
+✅ Step 2: Set up Docker (30 seconds)
+✅ Step 3: Login to Docker Hub (5 seconds)
+✅ Step 4: Pull base image (3-5 minutes)
+✅ Step 5: Download manoflife LoRA (1 minute)
+✅ Step 6: Download corgiv2 LoRA (1 minute)
+✅ Step 7: Create image (2 minutes)
+✅ Step 8: Push to Docker Hub (3-5 minutes)
+
+Total time: 10-15 minutes
+```
+
+### You'll see:
+
+- 🟡 Yellow spinner = Building
+- ✅ Green checkmark = Success!
+- ❌ Red X = Error (I'll help you fix)
+
+---
+
+## 🎯 WHEN BUILD IS COMPLETE
+
+Your Docker image will be at:
+```
+docker.io/YOUR_DOCKERHUB_USERNAME/comfyui-custom:latest
+```
+
+For example:
+```
+docker.io/makarorliuk/comfyui-custom:latest
